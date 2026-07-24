@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cerreme - Embudo de Ventas</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: Arial, Helvetica, sans-serif; background: #fff; color: #171717; min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Navbar */
+    .navbar { background: #1e3a5f; color: #fff; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.15); }
+    .navbar .logo { font-size: 20px; font-weight: 700; letter-spacing: -0.5px; }
+    .navbar .user { display: flex; align-items: center; gap: 12px; }
+    .navbar .user span { font-size: 14px; font-weight: 500; }
+    .avatar { width: 36px; height: 36px; border-radius: 50%; background: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 600; color: #fff; }
+
+    /* Main content */
+    .content { flex: 1; padding: 24px 32px; }
+    .content h1 { font-size: 24px; font-weight: 700; margin-bottom: 24px; }
+
+    /* Table (desktop) */
+    .table-desktop { width: 100%; border-collapse: collapse; table-layout: auto; overflow-x: auto; }
+    .table-desktop th { text-align: left; padding: 12px 16px; font-weight: 500; color: #6b7280; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+    .table-desktop th:last-child { text-align: right; }
+    .table-desktop td { padding: 12px 16px; font-size: 14px; border-bottom: 1px solid #f3f4f6; }
+    .table-desktop tr:hover td { background: #f9fafb; }
+
+    /* Estatus badges */
+    .badge { font-size: 12px; font-weight: 500; padding: 2px 10px; border-radius: 9999px; display: inline-block; }
+    .badge-activo { background: #dcfce7; color: #166534; }
+    .badge-seguimiento { background: #fef9c3; color: #854d0e; }
+    .badge-inactivo { background: #fee2e2; color: #991b1b; }
+
+    /* Action buttons */
+    .btn-editar { color: #2563eb; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; }
+    .btn-editar:hover { color: #1e40af; }
+    .btn-eliminar { color: #dc2626; background: none; border: none; cursor: pointer; font-size: 14px; font-weight: 500; }
+    .btn-eliminar:hover { color: #991b1b; }
+    .acciones { text-align: right; white-space: nowrap; }
+    .acciones button + button { margin-left: 12px; }
+
+    /* Mobile cards */
+    .cards-mobile { display: none; }
+    .card { border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+    .card-name { font-weight: 600; font-size: 15px; }
+    .card-detail { font-size: 14px; color: #6b7280; margin-bottom: 2px; }
+    .card-actions { padding-top: 6px; }
+    .card-actions button + button { margin-left: 12px; }
+
+    @media (max-width: 768px) {
+      .table-desktop-wrap { display: none !important; }
+      .cards-mobile { display: block !important; }
+      .content { padding: 16px; }
+      .navbar .user span { display: none; }
+    }
+
+    /* Modal */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 100; align-items: center; justify-content: center; }
+    .modal-overlay.active { display: flex; }
+    .modal { background: #fff; border-radius: 10px; padding: 24px; width: 90%; max-width: 440px; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
+    .modal h2 { font-size: 18px; font-weight: 600; margin-bottom: 16px; }
+    .modal label { display: block; font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; margin-top: 12px; }
+    .modal input { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; }
+    .modal select { width: 100%; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-size: 14px; background: #fff; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+    .modal-actions button { padding: 8px 18px; border-radius: 6px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; }
+    .btn-cancelar { background: #e5e7eb; color: #374151; }
+    .btn-cancelar:hover { background: #d1d5db; }
+    .btn-guardar { background: #1e3a5f; color: #fff; }
+    .btn-guardar:hover { background: #172e4d; }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar">
+    <span class="logo">Cerreme</span>
+    <div class="user">
+      <span>Avatar</span>
+      <div class="avatar">A</div>
+    </div>
+  </nav>
+
+  <!-- Contenido -->
+  <div class="content">
+    <h1>Clientes</h1>
+
+    <!-- Tabla escritorio -->
+    <div class="table-desktop-wrap">
+      <table class="table-desktop">
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Apellido</th>
+            <th>Empresa</th>
+            <th>Teléfono</th>
+            <th>Correo</th>
+            <th>Estatus</th>
+            <th>Puesto</th>
+            <th>1er Mes</th>
+            <th>2do Mes</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-clientes"></tbody>
+      </table>
+    </div>
+
+    <!-- Tarjetas móvil -->
+    <div class="cards-mobile" id="cards-clientes"></div>
+  </div>
+
+  <!-- Modal editar -->
+  <div class="modal-overlay" id="modal-editar">
+    <div class="modal">
+      <h2>Editar Cliente</h2>
+      <input type="hidden" id="edit-id">
+      <label>Nombre</label>
+      <input type="text" id="edit-nombre">
+      <label>Apellido</label>
+      <input type="text" id="edit-apellido">
+      <label>Empresa</label>
+      <input type="text" id="edit-empresa">
+      <label>Teléfono</label>
+      <input type="text" id="edit-telefono">
+      <label>Correo</label>
+      <input type="text" id="edit-correo">
+      <label>Estatus</label>
+      <select id="edit-estatus">
+        <option value="Activo">Activo</option>
+        <option value="En seguimiento">En seguimiento</option>
+        <option value="Inactivo">Inactivo</option>
+      </select>
+      <label>Puesto</label>
+      <input type="text" id="edit-puesto">
+      <label>1er Mes</label>
+      <input type="text" id="edit-primerMes">
+      <label>2do Mes</label>
+      <input type="text" id="edit-segundoMes">
+      <div class="modal-actions">
+        <button class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+        <button class="btn-guardar" onclick="guardarCliente()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let clientes = [
+      { id: 1, nombre: "Carlos", apellido: "Méndez", empresa: "TechSol SA", telefono: "555-1234", correo: "carlos@techsol.com", estatus: "Activo", puesto: "Gerente de IT", primerMes: "$15,000", segundoMes: "$22,000" },
+      { id: 2, nombre: "María", apellido: "López", empresa: "Diseño Creativo", telefono: "555-5678", correo: "maria@disenocreativo.com", estatus: "En seguimiento", puesto: "Directora Creativa", primerMes: "$8,500", segundoMes: "$12,000" },
+      { id: 3, nombre: "Roberto", apellido: "García", empresa: "Construcciones del Norte", telefono: "555-9012", correo: "roberto@cnorte.com", estatus: "Activo", puesto: "Jefe de Obra", primerMes: "$30,000", segundoMes: "$35,000" },
+      { id: 4, nombre: "Ana", apellido: "Ramírez", empresa: "Clínica Santa Fe", telefono: "555-3456", correo: "ana@santafe.com", estatus: "Inactivo", puesto: "Admin. de Clinica", primerMes: "$5,000", segundoMes: "$0" },
+      { id: 5, nombre: "Luis", apellido: "Hernández", empresa: "Grupo Logístico MX", telefono: "555-7890", correo: "luis@glmex.com", estatus: "Activo", puesto: "Coordinador Logístico", primerMes: "$18,000", segundoMes: "$25,000" },
+      { id: 6, nombre: "Sofía", apellido: "Torres", empresa: "Boutique Elegance", telefono: "555-2345", correo: "sofia@elegance.com", estatus: "En seguimiento", puesto: "Gerente de Ventas", primerMes: "$9,000", segundoMes: "$14,500" },
+      { id: 7, nombre: "Fernando", apellido: "Díaz", empresa: "Inversiones Delta", telefono: "555-6789", correo: "fernando@delta.com", estatus: "Activo", puesto: "Director Financiero", primerMes: "$40,000", segundoMes: "$50,000" },
+      { id: 8, nombre: "Laura", apellido: "Morales", empresa: "Estudio Legal LM", telefono: "555-0123", correo: "laura@legallm.com", estatus: "Inactivo", puesto: "Asociada Senior", primerMes: "$3,000", segundoMes: "$0" },
+      { id: 9, nombre: "Miguel", apellido: "Ruiz", empresa: "Transportes Rápidos", telefono: "555-4567", correo: "miguel@rapidost.com", estatus: "En seguimiento", puesto: "Supervisor de Flota", primerMes: "$11,000", segundoMes: "$16,000" },
+      { id: 10, nombre: "Elena", apellido: "Castillo", empresa: "Alimentos Frescos", telefono: "555-8901", correo: "elena@frescos.com", estatus: "Activo", puesto: "Jefa de Compras", primerMes: "$20,000", segundoMes: "$28,000" },
+    ];
+
+    function badgeClass(estatus) {
+      if (estatus === "Activo") return "badge badge-activo";
+      if (estatus === "En seguimiento") return "badge badge-seguimiento";
+      return "badge badge-inactivo";
+    }
+
+    function render() {
+      const tbody = document.getElementById("tabla-clientes");
+      const cards = document.getElementById("cards-clientes");
+      tbody.innerHTML = "";
+      cards.innerHTML = "";
+
+      clientes.forEach(c => {
+        // Fila tabla
+        tbody.innerHTML += `
+          <tr>
+            <td>${c.nombre}</td>
+            <td>${c.apellido}</td>
+            <td>${c.empresa}</td>
+            <td>${c.telefono}</td>
+            <td>${c.correo}</td>
+            <td><span class="${badgeClass(c.estatus)}">${c.estatus}</span></td>
+            <td>${c.puesto}</td>
+            <td>${c.primerMes}</td>
+            <td>${c.segundoMes}</td>
+            <td class="acciones">
+              <button class="btn-editar" onclick="editar(${c.id})">Editar</button>
+              <button class="btn-eliminar" onclick="eliminar(${c.id})">Eliminar</button>
+            </td>
+          </tr>`;
+
+        // Tarjeta móvil
+        cards.innerHTML += `
+          <div class="card">
+            <div class="card-header">
+              <span class="card-name">${c.nombre} ${c.apellido}</span>
+              <span class="${badgeClass(c.estatus)}">${c.estatus}</span>
+            </div>
+            <div class="card-detail">${c.empresa}</div>
+            <div class="card-detail">${c.telefono}</div>
+            <div class="card-detail">${c.correo}</div>
+            <div class="card-detail"><strong>Puesto:</strong> ${c.puesto}</div>
+            <div class="card-detail"><strong>1er Mes:</strong> ${c.primerMes}</div>
+            <div class="card-detail"><strong>2do Mes:</strong> ${c.segundoMes}</div>
+            <div class="card-actions">
+              <button class="btn-editar" onclick="editar(${c.id})">Editar</button>
+              <button class="btn-eliminar" onclick="eliminar(${c.id})">Eliminar</button>
+            </div>
+          </div>`;
+      });
+    }
+
+    function eliminar(id) {
+      clientes = clientes.filter(c => c.id !== id);
+      render();
+    }
+
+    function editar(id) {
+      const c = clientes.find(x => x.id === id);
+      document.getElementById("edit-id").value = c.id;
+      document.getElementById("edit-nombre").value = c.nombre;
+      document.getElementById("edit-apellido").value = c.apellido;
+      document.getElementById("edit-empresa").value = c.empresa;
+      document.getElementById("edit-telefono").value = c.telefono;
+      document.getElementById("edit-correo").value = c.correo;
+      document.getElementById("edit-estatus").value = c.estatus;
+      document.getElementById("edit-puesto").value = c.puesto;
+      document.getElementById("edit-primerMes").value = c.primerMes;
+      document.getElementById("edit-segundoMes").value = c.segundoMes;
+      document.getElementById("modal-editar").classList.add("active");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-editar").classList.remove("active");
+    }
+
+    function guardarCliente() {
+      const id = parseInt(document.getElementById("edit-id").value);
+      const c = clientes.find(x => x.id === id);
+      c.nombre = document.getElementById("edit-nombre").value;
+      c.apellido = document.getElementById("edit-apellido").value;
+      c.empresa = document.getElementById("edit-empresa").value;
+      c.telefono = document.getElementById("edit-telefono").value;
+      c.correo = document.getElementById("edit-correo").value;
+      c.estatus = document.getElementById("edit-estatus").value;
+      c.puesto = document.getElementById("edit-puesto").value;
+      c.primerMes = document.getElementById("edit-primerMes").value;
+      c.segundoMes = document.getElementById("edit-segundoMes").value;
+      cerrarModal();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
